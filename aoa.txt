@@ -1,383 +1,426 @@
 ================================================================================
-                        ALGORITHMS PR6 TO PR10
-                   Complete Code + Input/Output Guide
-================================================================================
-
-
-================================================================================
-PR6: FLOYD WARSHALL ALGORITHM
+EXPERIMENT 6 - FLOYD-WARSHALL (ALL PAIRS SHORTEST PATH)
 ================================================================================
 
 #include <stdio.h>
-
-#define INF 999
+#define INF 99999
+#define MAX 20
 
 int main() {
-
-    int n, i, j, k;
-
+    int n;
     printf("Enter number of vertices: ");
     scanf("%d", &n);
 
-    int W[n][n];
-    int D[n][n];
-    int P[n][n];
+    int dist[MAX][MAX], next[MAX][MAX];
 
-    printf("Enter adjacency matrix (W):\n");
-    for(i = 0; i < n; i++) {
-        for(j = 0; j < n; j++) {
-            scanf("%d", &W[i][j]);
+    printf("Enter adjacency matrix:\n");
+    printf("(Enter %d for no edge)\n", INF);
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            scanf("%d", &dist[i][j]);
+            if (i == j)
+                next[i][j] = -1;
+            else if (dist[i][j] != INF)
+                next[i][j] = j;
+            else
+                next[i][j] = -1;
         }
     }
 
-    for(i = 0; i < n; i++) {
-        for(j = 0; j < n; j++) {
-            if(i == j)
-                D[i][j] = 0;
-            else if(W[i][j] == 0)
-                D[i][j] = INF;
-            else
-                D[i][j] = W[i][j];
-
-            if(i == j || W[i][j] == 0)
-                P[i][j] = -1;
-            else
-                P[i][j] = i;
-        }
-    }
-
-    for(k = 0; k < n; k++) {
-        for(i = 0; i < n; i++) {
-            for(j = 0; j < n; j++) {
-                if(D[i][j] > D[i][k] + D[k][j]) {
-                    D[i][j] = D[i][k] + D[k][j];
-                    P[i][j] = P[k][j];
+    for (int k = 0; k < n; k++) {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (dist[i][k] != INF && dist[k][j] != INF) {
+                    if (dist[i][j] > dist[i][k] + dist[k][j]) {
+                        dist[i][j] = dist[i][k] + dist[k][j];
+                        next[i][j] = next[i][k];
+                    }
                 }
             }
         }
     }
 
-    printf("\nDistance Matrix (D):\n");
-    for(i = 0; i < n; i++) {
-        for(j = 0; j < n; j++) {
-            if(D[i][j] == INF)
+    printf("\nShortest Distance Matrix:\n");
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (dist[i][j] == INF)
                 printf("INF ");
             else
-                printf("%d ", D[i][j]);
+                printf("%d ", dist[i][j]);
         }
         printf("\n");
     }
 
-    printf("\nParent Matrix (P):\n");
-    for(i = 0; i < n; i++) {
-        for(j = 0; j < n; j++) {
-            printf("%d ", P[i][j]);
+    printf("\nShortest paths between all pairs:\n");
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i != j) {
+                printf("\nPath from %d to %d: ", i, j);
+                if (next[i][j] == -1) {
+                    printf("No path");
+                    continue;
+                }
+                int u = i;
+                printf("%d", u);
+                while (u != j) {
+                    u = next[u][j];
+                    printf(" -> %d", u);
+                }
+                printf(" (Cost: %d)", dist[i][j]);
+            }
         }
-        printf("\n");
     }
 
     return 0;
 }
 
 --------------------------------------------------------------------------------
-HOW TO COMPILE AND RUN:
-  gcc pr6.c -o pr6
-  ./pr6
-
-HOW TO ENTER INPUT:
-  - Enter number of vertices (e.g., 4)
-  - Enter the n x n adjacency matrix row by row
-  - Enter 0 if there is NO direct edge between two vertices
-  - Enter 0 on diagonal (vertex to itself)
-  - Enter actual weight value for direct edges
-
-SAMPLE INPUT:
-  Enter number of vertices: 4
-  Enter adjacency matrix (W):
-  0 3 0 7
-  0 0 2 0
-  0 0 0 1
-  0 0 0 0
-
-EXPECTED OUTPUT:
-  Distance Matrix (D):
-  0 3 5 6
-  INF 0 2 3
-  INF INF 0 1
-  INF INF INF 0
-
-  Parent Matrix (P):
-  -1 0 1 2
-  -1 -1 1 2
-  -1 -1 -1 2
-  -1 -1 -1 -1
+OUTPUT:
 --------------------------------------------------------------------------------
+Enter number of vertices: 4
+Enter adjacency matrix:
+(Enter 99999 for no edge)
+0 1 99999 99999
+99999 0 2 99999
+99999 99999 0 3
+4 7 99999 99999
+
+Shortest Distance Matrix:
+0  1  3  6
+9  0  2  5
+7  8  0  3
+4  5  7  10
+
+Shortest paths between all pairs:
+
+Path from 0 to 1: 0 -> 1 (Cost: 1)
+Path from 0 to 2: 0 -> 1 -> 2 (Cost: 3)
+Path from 0 to 3: 0 -> 1 -> 2 -> 3 (Cost: 6)
+Path from 1 to 0: 1 -> 2 -> 3 -> 0 (Cost: 9)
+Path from 1 to 2: 1 -> 2 (Cost: 2)
+Path from 1 to 3: 1 -> 2 -> 3 (Cost: 5)
+Path from 2 to 0: 2 -> 3 -> 0 (Cost: 7)
+Path from 2 to 1: 2 -> 3 -> 0 -> 1 (Cost: 8)
+Path from 2 to 3: 2 -> 3 (Cost: 3)
+Path from 3 to 0: 3 -> 0 (Cost: 4)
+Path from 3 to 1: 3 -> 0 -> 1 (Cost: 5)
+Path from 3 to 2: 3 -> 0 -> 1 -> 2 (Cost: 7)
+
+--------------------------------------------------------------------------------
+ALGORITHM: FLOYD-WARSHALL(W)
+--------------------------------------------------------------------------------
+1.  n <- rows[W]
+2.  D^(0) <- W
+3.  for k <- 1 to n
+4.      Let D^k = (d_ij^(k)) be a new n x n matrix
+5.      Let PI_ij^0 = Nil  |if i = j  or  w_ij = INF
+                       i   |if i != j or  w_ij != INF
+6.  do for i <- 1 to n
+7.      do for j <- 1 to n
+8.          do d_ij^(k) = min(d_ij^(k-1), d_ik^(k-1) + d_kj^(k-1))
+9.          do PI_ij^k = PI_ij^(k-1)  if d_ij^(k-1) <= d_ik^(k-1) + d_kj^(k-1)
+                         PI_kj^(k-1) if d_ij^(k-1) >  d_ik^(k-1) + d_kj^(k-1)
+10. return D^(n)
 
 
 ================================================================================
-PR7: LONGEST COMMON SUBSEQUENCE (LCS) ALGORITHM
+EXPERIMENT 7 - LONGEST COMMON SUBSEQUENCE (LCS)
 ================================================================================
 
 #include <stdio.h>
 #include <string.h>
 #define MAX 100
 
-void lcs(char X[], char Y[]) {
+int max(int a, int b) {
+    return (a > b) ? a : b;
+}
 
-    int m = strlen(X);
-    int n = strlen(Y);
+int main() {
+    char str1[MAX], str2[MAX];
+    int dp[MAX][MAX];
+    int i, j;
 
-    int L[MAX][MAX];
+    printf("Enter first string: ");
+    scanf("%s", str1);
 
-    for (int i = 0; i <= m; i++) {
-        for (int j = 0; j <= n; j++) {
-            if (i == 0 || j == 0)
-                L[i][j] = 0;
-            else if (X[i - 1] == Y[j - 1])
-                L[i][j] = L[i - 1][j - 1] + 1;
-            else {
-                if (L[i - 1][j] > L[i][j - 1])
-                    L[i][j] = L[i - 1][j];
-                else
-                    L[i][j] = L[i][j - 1];
+    printf("Enter second string: ");
+    scanf("%s", str2);
+
+    int m = strlen(str1);
+    int n = strlen(str2);
+
+    for (i = 0; i <= m; i++) {
+        for (j = 0; j <= n; j++) {
+            if (i == 0 || j == 0) {
+                dp[i][j] = 0;
+            } else if (str1[i - 1] == str2[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+            } else {
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
             }
         }
     }
 
-    int i = m, j = n;
-    char lcs[MAX];
-    int index = L[m][n];
+    int index = dp[m][n];
+    char lcs[index + 1];
     lcs[index] = '\0';
 
+    i = m;
+    j = n;
     while (i > 0 && j > 0) {
-        if (X[i - 1] == Y[j - 1]) {
-            lcs[index - 1] = X[i - 1];
+        if (str1[i - 1] == str2[j - 1]) {
+            lcs[index - 1] = str1[i - 1];
             i--;
             j--;
             index--;
-        }
-        else if (L[i - 1][j] >= L[i][j - 1])
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
             i--;
-        else
+        } else {
             j--;
+        }
     }
 
-    printf("Length of LCS: %d\n", L[m][n]);
-    printf("LCS is: %s\n", lcs);
-}
-
-int main() {
-
-    char X[MAX], Y[MAX];
-
-    printf("Enter first string: ");
-    scanf("%s", X);
-
-    printf("Enter second string: ");
-    scanf("%s", Y);
-
-    lcs(X, Y);
+    printf("Length of LCS: %d\n", dp[m][n]);
+    printf("LCS: %s\n", lcs);
 
     return 0;
 }
 
 --------------------------------------------------------------------------------
-HOW TO COMPILE AND RUN:
-  gcc pr7.c -o pr7
-  ./pr7
-
-HOW TO ENTER INPUT:
-  - Enter the first string (no spaces, uppercase or lowercase)
-  - Enter the second string (no spaces, uppercase or lowercase)
-
-SAMPLE INPUT:
-  Enter first string: ABCBDAB
-  Enter second string: BDCABA
-
-EXPECTED OUTPUT:
-  Length of LCS: 4
-  LCS is: BCBA
-
-  (Note: Multiple valid LCS may exist, output may differ slightly)
+OUTPUT:
 --------------------------------------------------------------------------------
+Enter first string: QPQRR
+Enter second string: PQPRQRP
+Length of LCS: 4
+LCS: QPQR
+
+--------------------------------------------------------------------------------
+ALGORITHM: LCS-LENGTH(X, Y)
+--------------------------------------------------------------------------------
+1.  m = X.length
+2.  n = Y.length
+3.  let b[1..m, 1..n] and c[0..m, 0..n] be new tables
+4.  for i = 1 to m
+5.      c[i, 0] = 0
+6.  for j = 0 to n
+7.      c[0, j] = 0
+8.  for i = 1 to m
+9.      for j = 1 to n
+10.         if x_i == y_j
+11.             c[i; j] = c[i-1, j-1] + 1
+12.             b[i, j] = "diagonal (NW arrow)"
+13.         elseif c[i-1, j] >= c[i, j-1]
+14.             c[i, j] = c[i-1, j]
+15.             b[i, j] = "up arrow"
+16.         else c[i, j] = c[i, j-1]
+17.             b[i, j] = "left arrow"
+18. return c and b
+
+PRINT-LCS(b, X, i, j)
+1.  if i == 0 or j == 0
+2.      return
+3.  if b[i, j] == "diagonal"
+4.      PRINT-LCS(b, X, i-1, j-1)
+5.      print x_i
+6.  elseif b[i, j] == "up arrow"
+7.      PRINT-LCS(b, X, i-1, j)
+8.  else PRINT-LCS(b, X, l, j-1)
 
 
 ================================================================================
-PR8: BACKTRACKING APPROACH FOR N-QUEEN (8 QUEEN) ALGORITHM
+EXPERIMENT 8 - N-QUEENS PROBLEM (BACKTRACKING)
 ================================================================================
 
 #include <stdio.h>
 #include <stdlib.h>
 
-int x[20];
-int n;
+int x[50];   // supports up to 50 queens
 int count = 0;
+int N, maxSolutions;
 
-int PLACE(int k) {
-    for (int i = 1; i < k; i++) {
-        if (x[i] == x[k] || abs(x[i] - x[k]) == abs(i - k)) {
+// Check if safe
+int isSafe(int k, int i) {
+    for (int j = 0; j < k; j++) {
+        if (x[j] == i || abs(x[j] - i) == abs(j - k))
             return 0;
-        }
     }
     return 1;
 }
 
-void printSolution() {
-    count++;
-    printf("Solution %d: ", count);
-    for (int i = 1; i <= n; i++) {
-        printf("%d ", x[i]);
-    }
-    printf("\n");
-}
-
-void NQUEEN(int n) {
-    int k = 1;
-    x[k] = 0;
-
-    while (k != 0) {
-        x[k]++;
-
-        while (x[k] <= n && !PLACE(k)) {
-            x[k]++;
-        }
-
-        if (x[k] <= n) {
-            if (k == n) {
-                printSolution();
+// State space tree
+void nQueens(int k) {
+    if (count >= maxSolutions) return;
+    for (int i = 0; i < N; i++) {
+        if (isSafe(k, i)) {
+            x[k] = i;
+            if (k == N - 1) {
+                // print solution
+                for (int j = 0; j < N; j++)
+                    printf("%d ", x[j] + 1);
+                printf("\n");
+                count++;
+                if (count >= maxSolutions) return;
             } else {
-                k++;
-                x[k] = 0;
+                nQueens(k + 1);
             }
-        } else {
-            k--;
         }
     }
 }
 
 int main() {
     printf("Enter number of queens: ");
-    scanf("%d", &n);
+    scanf("%d", &N);
+    printf("Enter number of solutions to print: ");
+    scanf("%d", &maxSolutions);
 
-    NQUEEN(n);
+    nQueens(0);
 
-    printf("\nTotal solutions = %d\n", count);
+    if (count == 0)
+        printf("No solutions found.\n");
 
     return 0;
 }
 
 --------------------------------------------------------------------------------
-HOW TO COMPILE AND RUN:
-  gcc pr8.c -o pr8
-  ./pr8
-
-HOW TO ENTER INPUT:
-  - Enter just one number: the number of queens (and board size)
-  - Enter 8 for the classic 8-Queen problem
-  - Enter 4 for a quick result to verify
-
-SAMPLE INPUT:
-  Enter number of queens: 4
-
-EXPECTED OUTPUT:
-  Solution 1: 2 4 1 3
-  Solution 2: 3 1 4 2
-
-  Total solutions = 2
-
-  (For n=8, there will be 92 solutions printed)
-
-NOTE:
-  Each number in a solution = column position of the queen in that row.
-  e.g., "2 4 1 3" means: Row1->Col2, Row2->Col4, Row3->Col1, Row4->Col3
+OUTPUT:
 --------------------------------------------------------------------------------
+Enter number of queens: 8
+Enter number of solutions to print: 5
+1 5 8 6 3 7 2 4
+1 6 8 3 7 4 2 5
+1 7 4 6 8 2 5 3
+1 7 5 8 2 4 6 3
+2 4 6 8 3 1 7 5
+
+--------------------------------------------------------------------------------
+ALGORITHM: NQUEEN(n)
+--------------------------------------------------------------------------------
+// Using backtracking this procedure prints all possible placements of n queens
+// on an n X n chessboard so that they are non-attacking.
+
+integer k, n, X(1:n)
+X(1) <- 0; k <- 1  // k is the current row; x(k) the current column
+while k > 0 do
+    X(k) <- X(k) + 1  // move to the next column
+    while X(k) <= n and not PLACE(k) do  // can this queen be placed
+        X(k) <- X(k) + 1
+    repeat
+    if X(k) <= n then  // a position found
+        if k = n then print(X)  // is a solution complete? if yes then print array
+            else k <- k+1; X(k) <- 0  // go to next row
+            end if
+        else k <- k-1  // backtrack
+        end if
+repeat
+end NQUEEN
 
 
 ================================================================================
-PR9: BACKTRACKING APPROACH FOR SUM OF SUBSETS ALGORITHM
+EXPERIMENT 9 - SUM OF SUBSETS (BACKTRACKING)
 ================================================================================
 
 #include <stdio.h>
+#define MAX 50
 
-int w[20], x[20];
-int n, M;
+int n, target;
+int set[MAX];
+int solution[MAX];
 
-void printSubset(int k) {
+// Function to print a valid subset
+void printSolution() {
     printf("{ ");
-    for (int i = 1; i <= k; i++) {
-        if (x[i] == 1) {
-            printf("%d ", w[i]);
+    for (int i = 0; i < n; i++) {
+        if (solution[i] == 1) {
+            printf("%d ", set[i]);
         }
     }
     printf("}\n");
 }
 
-void sumOfSub(int s, int k, int r) {
-    x[k] = 1;
-
-    if (s + w[k] == M) {
-        printSubset(k);
+// Backtracking function
+void sumOfSubsets(int index, int currentSum) {
+    // If current sum equals target, print solution
+    if (currentSum == target) {
+        printSolution();
+        return;
     }
-    else if (s + w[k] + w[k + 1] <= M) {
-        sumOfSub(s + w[k], k + 1, r - w[k]);
+    // If we exceed bounds, stop exploring
+    if (index >= n || currentSum > target) {
+        return;
     }
-
-    if ((s + r - w[k] >= M) && (s + w[k + 1] <= M)) {
-        x[k] = 0;
-        sumOfSub(s, k + 1, r - w[k]);
-    }
+    // Include the current element
+    solution[index] = 1;
+    sumOfSubsets(index + 1, currentSum + set[index]);
+    // Exclude the current element
+    solution[index] = 0;
+    sumOfSubsets(index + 1, currentSum);
 }
 
 int main() {
-    int total = 0;
-
     printf("Enter number of elements: ");
     scanf("%d", &n);
 
-    printf("Enter elements in increasing order:\n");
-    for (int i = 1; i <= n; i++) {
-        scanf("%d", &w[i]);
-        total += w[i];
+    printf("Enter elements:\n");
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &set[i]);
     }
 
-    printf("Enter required sum: ");
-    scanf("%d", &M);
+    printf("Enter target sum: ");
+    scanf("%d", &target);
 
-    sumOfSub(0, 1, total);
+    // Initialize solution array
+    for (int i = 0; i < n; i++) {
+        solution[i] = 0;
+    }
+
+    printf("\nSubsets with sum %d are:\n", target);
+    sumOfSubsets(0, 0);
 
     return 0;
 }
 
 --------------------------------------------------------------------------------
-HOW TO COMPILE AND RUN:
-  gcc pr9.c -o pr9
-  ./pr9
-
-HOW TO ENTER INPUT:
-  - Enter the number of elements
-  - Enter all elements in STRICTLY INCREASING (ascending) order -- MANDATORY
-  - Enter the target sum M
-
-SAMPLE INPUT:
-  Enter number of elements: 5
-  Enter elements in increasing order:
-  1 2 3 4 5
-  Enter required sum: 6
-
-EXPECTED OUTPUT:
-  { 1 2 3 }
-  { 1 5 }
-  { 2 4 }
-
-WARNING:
-  Elements MUST be entered in increasing order.
-  If not sorted, the output will be incorrect or nothing will print.
-  If no subset sums to M, nothing will be printed (blank output is correct).
+OUTPUT:
 --------------------------------------------------------------------------------
+Enter number of elements: 5
+Enter elements:
+3 4 6 5 8
+Enter target sum: 12
+
+Subsets with sum 12 are:
+{ 3 4 5 }
+{ 4 8 }
+
+--------------------------------------------------------------------------------
+ALGORITHM: procedure SUMOFSUB(s, k, r)
+--------------------------------------------------------------------------------
+// Find all subsets of W(1:n) that sum to M. The values of //
+// X(j), 1 <= j < k have already been determined. s = SUM W(j)X(j) //
+// and r = SUM W(j). The W(j)s are in nondecreasing order. //
+// It is assumed that W(1) <= M and SUM W(i) >= M. //
+
+1   global integer M, n; global real W(1:n); global boolean X(1:n)
+2   real r, s; integer k, j
+    // generate left child. Note that s + W(k) <= M because B_(k-1) = true //
+3   X(k) <- 1
+4   if s + W(k) = M  // subset found //
+5       then print(X(j), j = 1 to k)
+        // there is no recursive call here as W(j) > 0, 1 <= j <= n //
+6       else
+7           if s + W(k) + W(k+1) <= M  then  // B_k = true //
+8               call SUMOFSUB(s + W(k), k+1, r - W(k))
+9           endif
+    // generate right child and evaluate B_k //
+11  if s + r - W(k) >= M  and  s + W(k+1) <= M  // B_k = true //
+12      then X(k) <- 0
+13          call SUMOFSUB(s, k+1, r - W(k))
+14  endif
+15  end SUMOFSUB
 
 
 ================================================================================
-PR10: BRANCH AND BOUND APPROACH FOR 15 PUZZLE ALGORITHM
+EXPERIMENT 10 - 15-PUZZLE SOLVER (A* ALGORITHM / BRANCH AND BOUND)
 ================================================================================
 
 #include <stdio.h>
@@ -385,167 +428,155 @@ PR10: BRANCH AND BOUND APPROACH FOR 15 PUZZLE ALGORITHM
 #include <string.h>
 
 #define N 4
+#define MAX 100
+
+int goal[N][N];
 
 typedef struct Node {
-    int mat[N][N];
-    int x, y;
-    int cost;
-    int level;
-    struct Node* parent;
+    int mat[N][N], x, y, g, h;
+    struct Node *parent;
+    char move[10];
 } Node;
 
-int goal[N][N] = {
-    {1, 2, 3, 4},
-    {5, 6, 7, 8},
-    {9,10,11,12},
-    {13,14,15, 0}
-};
-
-int row[] = {1, 0, -1, 0};
-int col[] = {0, -1, 0, 1};
-
-int calculateCost(int mat[N][N]) {
-    int count = 0;
+int cost(int a[N][N]) {
+    int c = 0;
     for (int i = 0; i < N; i++)
         for (int j = 0; j < N; j++)
-            if (mat[i][j] && mat[i][j] != goal[i][j])
-                count++;
-    return count;
+            if (a[i][j] && a[i][j] != goal[i][j])
+                c++;
+    return c;
 }
 
-Node* newNode(int mat[N][N], int x, int y, int newX, int newY, int level, Node* parent) {
-    Node* node = (Node*)malloc(sizeof(Node));
-    memcpy(node->mat, mat, sizeof(node->mat));
-
-    int temp = node->mat[x][y];
-    node->mat[x][y] = node->mat[newX][newY];
-    node->mat[newX][newY] = temp;
-
-    node->cost = calculateCost(node->mat);
-    node->level = level;
-    node->x = newX;
-    node->y = newY;
-    node->parent = parent;
-
-    return node;
+Node* newNode(int mat[N][N], int x, int y, int nx, int ny, int g, Node* p, char *m) {
+    Node* n = (Node*)malloc(sizeof(Node));
+    memcpy(n->mat, mat, sizeof(n->mat));
+    int t = n->mat[x][y];
+    n->mat[x][y] = n->mat[nx][ny];
+    n->mat[nx][ny] = t;
+    n->x = nx; n->y = ny;
+    n->g = g; n->h = cost(n->mat);
+    n->parent = p;
+    strcpy(n->move, m);
+    return n;
 }
 
-void printMatrix(int mat[N][N]) {
+Node* pq[MAX];
+int sz = 0;
+
+void push(Node* n) { pq[sz++] = n; }
+
+Node* pop() {
+    int m = 0;
+    for (int i = 1; i < sz; i++)
+        if (pq[i]->g + pq[i]->h < pq[m]->g + pq[m]->h)
+            m = i;
+    Node* t = pq[m];
+    pq[m] = pq[--sz];
+    return t;
+}
+
+int isGoal(int a[N][N]) {
+    return cost(a) == 0;
+}
+
+void print(int a[N][N]) {
     for (int i = 0; i < N; i++) {
-        for (int j = 0; j < N; j++)
-            printf("%2d ", mat[i][j]);
+        for (int j = 0; j < N; j++) printf("%2d ", a[i][j]);
         printf("\n");
     }
     printf("\n");
 }
 
-void printPath(Node* root) {
-    if (root == NULL) return;
-    printPath(root->parent);
-    printMatrix(root->mat);
+void path(Node* r) {
+    if (!r) return;
+    path(r->parent);
+    static int s = 1;   // start from Step 1 (no Step 0)
+    printf("Step %d (%s):\n", s++, r->move);
+    print(r->mat);
 }
 
-int isSafe(int x, int y) {
-    return (x >= 0 && x < N && y >= 0 && y < N);
-}
+void solve(int a[N][N], int x, int y) {
+    push(newNode(a, x, y, x, y, 0, NULL, "START"));
+    int dx[] = {1, -1, 0,  0};
+    int dy[] = {0,  0, 1, -1};
+    char *mv[] = {"DOWN", "UP", "RIGHT", "LEFT"};
 
-Node* pq[10000];
-int size = 0;
-
-void push(Node* node) {
-    pq[size++] = node;
-}
-
-Node* pop() {
-    int min = 0;
-    for (int i = 1; i < size; i++) {
-        if ((pq[i]->cost + pq[i]->level) < (pq[min]->cost + pq[min]->level))
-            min = i;
-    }
-    Node* temp = pq[min];
-    pq[min] = pq[--size];
-    return temp;
-}
-
-void solve(int initial[N][N], int x, int y) {
-    Node* root = newNode(initial, x, y, x, y, 0, NULL);
-    push(root);
-
-    while (size > 0) {
-        Node* min = pop();
-
-        if (min->cost == 0) {
-            printf("Solution found:\n");
-            printPath(min);
+    while (sz) {
+        Node* cur = pop();
+        if (isGoal(cur->mat)) {
+            printf("\nSolution Found!\n\n");
+            path(cur);
             return;
         }
-
         for (int i = 0; i < 4; i++) {
-            int newX = min->x + row[i];
-            int newY = min->y + col[i];
-
-            if (isSafe(newX, newY)) {
-                Node* child = newNode(min->mat, min->x, min->y, newX, newY, min->level + 1, min);
-                push(child);
-            }
+            int nx = cur->x + dx[i], ny = cur->y + dy[i];
+            if (nx >= 0 && ny >= 0 && nx < N && ny < N)
+                push(newNode(cur->mat, cur->x, cur->y, nx, ny, cur->g + 1, cur, mv[i]));
         }
     }
 }
 
 int main() {
-    int initial[N][N];
-    int x = -1, y = -1;
+    int a[N][N], x, y;
 
-    printf("Enter the 4x4 puzzle matrix row by row (use 0 for blank tile):\n");
-    for (int i = 0; i < N; i++) {
+    printf("Enter initial state:\n");
+    for (int i = 0; i < N; i++)
         for (int j = 0; j < N; j++) {
-            scanf("%d", &initial[i][j]);
-            if (initial[i][j] == 0) {
-                x = i;
-                y = j;
-            }
+            scanf("%d", &a[i][j]);
+            if (a[i][j] == 0) x = i, y = j;
         }
-    }
 
-    solve(initial, x, y);
+    printf("Enter goal state:\n");
+    for (int i = 0; i < N; i++)
+        for (int j = 0; j < N; j++)
+            scanf("%d", &goal[i][j]);
 
-    return 0;
+    solve(a, x, y);
 }
 
 --------------------------------------------------------------------------------
-HOW TO COMPILE AND RUN:
-  gcc pr10.c -o pr10
-  ./pr10
-
-HOW TO ENTER INPUT:
-  - Enter all 16 numbers of the 4x4 puzzle matrix row by row
-  - Use 0 to represent the blank tile
-  - The blank position is automatically detected -- no need to enter it separately
-  - Numbers 1 to 15 must each appear exactly once, plus one 0
-
-GOAL STATE (what the puzzle tries to reach):
-   1  2  3  4
-   5  6  7  8
-   9 10 11 12
-  13 14 15  0
-
-SAMPLE INPUT:
-  Enter the 4x4 puzzle matrix row by row (use 0 for blank tile):
-  1  2  3  4
-  5  6  0  8
-  9 10  7 11
-  13 14 15 12
-
-EXPECTED OUTPUT:
-  Solution found:
-  (Each intermediate board state is printed step by step until goal is reached)
-
-WARNING:
-  Use a puzzle state that is CLOSE to the goal (only 2-4 tiles out of place).
-  Deeply scrambled puzzles may overflow the priority queue (array limit 10000).
+OUTPUT:
 --------------------------------------------------------------------------------
+Enter initial state:
+1  2  3  4
+5  6  7  8
+9  10 11 12
+13 0  14 15
 
+Enter goal state:
+1  2  3  4
+5  6  7  8
+9  10 11 12
+13 14 15  0
 
-================================================================================
-                              END OF FILE
+Solution Found!
+
+Step 1 (START):
+ 1  2  3  4
+ 5  6  7  8
+ 9 10 11 12
+13  0 14 15
+
+Step 2 (RIGHT):
+ 1  2  3  4
+ 5  6  7  8
+ 9 10 11 12
+13 14  0 15
+
+Step 3 (RIGHT):
+ 1  2  3  4
+ 5  6  7  8
+ 9 10 11 12
+13 14 15  0
+
+--------------------------------------------------------------------------------
+ALGORITHM: Lower Bound Function
+--------------------------------------------------------------------------------
+c(X) = f(X) + g(X)
+
+where:
+  f(X) = length of the path from root to node X
+  g(X) = number of nonblank tiles not in their goal position
+         (lower bound on number of moves to reach goal from X)
+
 ================================================================================
